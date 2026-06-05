@@ -1,0 +1,1763 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>서귀포 유채꽃 국제 걷기 대회 2026</title>
+
+<!-- Bootstrap 5 -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700;900&family=Noto+Sans+KR:wght@300;400;500;700&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<!-- Leaflet -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<!-- Chart.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<!-- GSAP -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+<style>
+:root {
+  --yellow:   #F5C800;
+  --yellow-lt:#FFF8D6;
+  --green:    #2E7D32;
+  --green-lt: #E8F5E9;
+  --sky:      #1565C0;
+  --sky-lt:   #E3F2FD;
+  --dark:     #1A1A2E;
+  --mid:      #3D3D5C;
+  --light:    #F8F6F0;
+  --white:    #FFFFFF;
+  --accent:   #E65100;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Noto Sans KR', sans-serif;
+  background: var(--white);
+  color: var(--dark);
+  overflow-x: hidden;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--light); }
+::-webkit-scrollbar-thumb { background: var(--yellow); border-radius: 3px; }
+
+/* ═══════════════════════════════════
+   NAVBAR
+═══════════════════════════════════ */
+.navbar {
+  background: rgba(26,26,46,0.95) !important;
+  backdrop-filter: blur(12px);
+  padding: 0.9rem 0;
+  transition: all 0.3s;
+  z-index: 1000;
+}
+.navbar.scrolled {
+  padding: 0.5rem 0;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+}
+.navbar-brand {
+  font-family: 'Noto Serif KR', serif;
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--yellow) !important;
+  letter-spacing: -0.02em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.navbar-brand svg { width: 32px; height: 32px; }
+.nav-link {
+  font-family: 'Noto Sans KR', sans-serif;
+  font-weight: 500;
+  font-size: 0.88rem;
+  color: rgba(255,255,255,0.85) !important;
+  padding: 0.4rem 1rem !important;
+  letter-spacing: 0.02em;
+  position: relative;
+  transition: color 0.2s;
+}
+.nav-link::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 50%; right: 50%;
+  height: 2px;
+  background: var(--yellow);
+  transition: left 0.3s, right 0.3s;
+}
+.nav-link:hover { color: var(--yellow) !important; }
+.nav-link:hover::after { left: 1rem; right: 1rem; }
+.nav-apply {
+  background: var(--yellow);
+  color: var(--dark) !important;
+  border-radius: 24px;
+  padding: 0.4rem 1.4rem !important;
+  font-weight: 700;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.nav-apply:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(245,200,0,0.5);
+  color: var(--dark) !important;
+}
+.nav-apply::after { display: none; }
+.navbar-toggler { border-color: rgba(245,200,0,0.5); }
+.navbar-toggler-icon { filter: invert(1); }
+
+/* ═══════════════════════════════════
+   HERO
+═══════════════════════════════════ */
+#hero {
+  min-height: 100vh;
+  background: linear-gradient(160deg, #0D1B0E 0%, #1A3A1E 40%, #0A2040 100%);
+  position: relative;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+/* Animated flower field bg */
+.hero-bg-flowers {
+  position: absolute;
+  inset: 0;
+  opacity: 0.12;
+  pointer-events: none;
+}
+
+/* Gradient overlay */
+#hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 20% 80%, rgba(245,200,0,0.15) 0%, transparent 60%),
+              radial-gradient(ellipse at 80% 20%, rgba(21,101,192,0.1) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  padding: 120px 0 80px;
+}
+.hero-badge {
+  display: inline-block;
+  background: rgba(245,200,0,0.15);
+  border: 1px solid rgba(245,200,0,0.4);
+  color: var(--yellow);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  padding: 6px 18px;
+  border-radius: 24px;
+  margin-bottom: 1.5rem;
+}
+.hero-title {
+  font-family: 'Noto Serif KR', serif;
+  font-size: clamp(2.4rem, 6vw, 4.2rem);
+  font-weight: 900;
+  color: var(--white);
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  margin-bottom: 1rem;
+}
+.hero-title span { color: var(--yellow); }
+.hero-slogan {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1rem, 2.5vw, 1.5rem);
+  color: rgba(255,255,255,0.7);
+  font-style: italic;
+  margin-bottom: 2rem;
+  letter-spacing: 0.02em;
+}
+.hero-slogan strong {
+  color: var(--yellow);
+  font-style: normal;
+  font-weight: 700;
+}
+.hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  margin-bottom: 2.5rem;
+}
+.hero-meta-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: rgba(255,255,255,0.8);
+  font-size: 0.9rem;
+}
+.hero-meta-item svg { color: var(--yellow); flex-shrink: 0; }
+.hero-cta {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.btn-primary-custom {
+  background: var(--yellow);
+  color: var(--dark);
+  border: none;
+  padding: 14px 32px;
+  font-family: 'Noto Sans KR', sans-serif;
+  font-weight: 700;
+  font-size: 1rem;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  text-decoration: none;
+  display: inline-block;
+}
+.btn-primary-custom:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(245,200,0,0.4);
+  color: var(--dark);
+}
+.btn-outline-custom {
+  background: transparent;
+  color: var(--white);
+  border: 1.5px solid rgba(255,255,255,0.4);
+  padding: 13px 32px;
+  font-family: 'Noto Sans KR', sans-serif;
+  font-weight: 500;
+  font-size: 1rem;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-decoration: none;
+  display: inline-block;
+}
+.btn-outline-custom:hover {
+  border-color: var(--yellow);
+  color: var(--yellow);
+}
+.hero-flower-svg {
+  position: relative;
+  z-index: 2;
+}
+.hero-stats {
+  margin-top: 4rem;
+  display: flex;
+  gap: 2rem;
+  flex-wrap: wrap;
+}
+.hero-stat {
+  text-align: center;
+  padding: 1rem 1.5rem;
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 8px;
+  background: rgba(255,255,255,0.04);
+  backdrop-filter: blur(8px);
+}
+.hero-stat-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--yellow);
+  display: block;
+}
+.hero-stat-label {
+  font-size: 0.78rem;
+  color: rgba(255,255,255,0.6);
+  margin-top: 2px;
+}
+
+/* Flower animation */
+@keyframes sway {
+  0%,100% { transform: rotate(-3deg) translateY(0); }
+  50%      { transform: rotate(3deg) translateY(-8px); }
+}
+.petal-anim { animation: sway 4s ease-in-out infinite; transform-origin: bottom center; }
+.petal-anim:nth-child(2) { animation-delay: 0.5s; animation-duration: 3.5s; }
+.petal-anim:nth-child(3) { animation-delay: 1s;   animation-duration: 4.5s; }
+.petal-anim:nth-child(4) { animation-delay: 1.5s; animation-duration: 3.8s; }
+.petal-anim:nth-child(5) { animation-delay: 0.8s; animation-duration: 4.2s; }
+
+/* ═══════════════════════════════════
+   SECTION COMMON
+═══════════════════════════════════ */
+.section-tag {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--green);
+  background: var(--green-lt);
+  padding: 5px 14px;
+  border-radius: 24px;
+  margin-bottom: 1rem;
+}
+.section-title {
+  font-family: 'Noto Serif KR', serif;
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  font-weight: 900;
+  color: var(--dark);
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+  margin-bottom: 1rem;
+}
+.section-title span { color: var(--yellow); }
+.section-desc {
+  font-size: 1rem;
+  color: #666;
+  line-height: 1.8;
+  max-width: 600px;
+}
+
+/* ═══════════════════════════════════
+   INTRO STRIP
+═══════════════════════════════════ */
+.intro-strip {
+  background: var(--yellow);
+  padding: 1.2rem 0;
+  overflow: hidden;
+}
+.intro-strip-inner {
+  display: flex;
+  gap: 4rem;
+  white-space: nowrap;
+  animation: marquee 20s linear infinite;
+  width: max-content;
+}
+.intro-strip-item {
+  font-family: 'Noto Serif KR', serif;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--dark);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  letter-spacing: 0.05em;
+}
+@keyframes marquee {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+/* ═══════════════════════════════════
+   ABOUT SECTION
+═══════════════════════════════════ */
+#about { padding: 100px 0; background: var(--light); }
+
+.about-card {
+  background: var(--white);
+  border-radius: 12px;
+  padding: 2rem;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+  height: 100%;
+  border-top: 4px solid var(--yellow);
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+.about-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 36px rgba(0,0,0,0.12);
+}
+.about-card-icon {
+  width: 56px; height: 56px;
+  background: var(--yellow-lt);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.2rem;
+  font-size: 1.6rem;
+}
+.about-card h4 {
+  font-family: 'Noto Serif KR', serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 0.7rem;
+  color: var(--dark);
+}
+.about-card p {
+  font-size: 0.9rem;
+  color: #666;
+  line-height: 1.75;
+}
+
+.overview-table {
+  background: var(--white);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+  margin-top: 3rem;
+}
+.overview-table table { width: 100%; border-collapse: collapse; }
+.overview-table td {
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid #f0f0f0;
+  font-size: 0.92rem;
+}
+.overview-table tr:last-child td { border-bottom: none; }
+.overview-table td:first-child {
+  background: var(--dark);
+  color: var(--yellow);
+  font-weight: 700;
+  white-space: nowrap;
+  width: 130px;
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 0.82rem;
+  letter-spacing: 0.02em;
+}
+.overview-table td:last-child { color: var(--mid); font-weight: 500; }
+
+/* Keyword chips */
+.keyword-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 2rem; }
+.keyword-chip {
+  background: var(--green-lt);
+  color: var(--green);
+  border: 1px solid rgba(46,125,50,0.2);
+  padding: 6px 16px;
+  border-radius: 24px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* ═══════════════════════════════════
+   PROGRAM TIMELINE
+═══════════════════════════════════ */
+#program { padding: 100px 0; background: var(--white); }
+
+.day-tabs { display: flex; gap: 0; margin-bottom: 3rem; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+.day-tab {
+  flex: 1;
+  padding: 1.2rem;
+  text-align: center;
+  background: #f5f5f5;
+  cursor: pointer;
+  transition: all 0.3s;
+  border: none;
+  font-family: 'Noto Sans KR', sans-serif;
+}
+.day-tab:hover { background: #ece9de; }
+.day-tab.active {
+  background: var(--dark);
+  color: var(--yellow);
+}
+.day-tab .day-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.6rem;
+  font-weight: 700;
+  display: block;
+  line-height: 1;
+}
+.day-tab .day-date {
+  font-size: 0.78rem;
+  opacity: 0.7;
+  margin-top: 3px;
+}
+.day-tab.active .day-date { opacity: 0.85; color: rgba(245,200,0,0.8); }
+
+.timeline { position: relative; padding-left: 2rem; }
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 10px; top: 0; bottom: 0;
+  width: 2px;
+  background: linear-gradient(to bottom, var(--yellow), var(--green));
+  border-radius: 2px;
+}
+.tl-item {
+  position: relative;
+  margin-bottom: 2rem;
+  padding-left: 1.5rem;
+}
+.tl-dot {
+  position: absolute;
+  left: -1.85rem;
+  top: 6px;
+  width: 14px; height: 14px;
+  background: var(--yellow);
+  border: 3px solid var(--white);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--yellow);
+}
+.tl-time {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--green);
+  letter-spacing: 0.05em;
+  margin-bottom: 3px;
+}
+.tl-title {
+  font-family: 'Noto Serif KR', serif;
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--dark);
+  margin-bottom: 3px;
+}
+.tl-desc {
+  font-size: 0.85rem;
+  color: #888;
+  line-height: 1.6;
+}
+.tl-badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  margin-left: 8px;
+}
+.tl-badge.main  { background: var(--yellow-lt); color: #b38600; }
+.tl-badge.event { background: var(--green-lt);  color: var(--green); }
+.tl-badge.free  { background: var(--sky-lt);    color: var(--sky); }
+
+.day-panel { display: none; }
+.day-panel.active { display: block; }
+
+/* ═══════════════════════════════════
+   COURSES
+═══════════════════════════════════ */
+#courses { padding: 100px 0; background: var(--dark); }
+#courses .section-tag { background: rgba(245,200,0,0.15); color: var(--yellow); }
+#courses .section-title { color: var(--white); }
+#courses .section-desc { color: rgba(255,255,255,0.6); }
+
+.course-card {
+  border-radius: 16px;
+  overflow: hidden;
+  position: relative;
+  height: 420px;
+  cursor: pointer;
+  transition: transform 0.4s;
+}
+.course-card:hover { transform: translateY(-8px); }
+.course-card-bg {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.4s;
+}
+.course-card:hover .course-card-bg { transform: scale(1.05); }
+
+.course-5  .course-card-bg { background: linear-gradient(135deg, #1B5E20, #4CAF50); }
+.course-10 .course-card-bg { background: linear-gradient(135deg, #0D47A1, #1976D2); }
+.course-20 .course-card-bg { background: linear-gradient(135deg, #BF360C, #F4511E); }
+
+/* Flower silhouette overlay */
+.course-card-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Ccircle cx='100' cy='100' r='80' fill='rgba(255,255,255,0.04)'/%3E%3C/svg%3E") center/cover;
+}
+
+.course-card-content {
+  position: absolute;
+  inset: 0;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 60%);
+}
+.course-distance {
+  font-family: 'Playfair Display', serif;
+  font-size: 4rem;
+  font-weight: 900;
+  color: rgba(255,255,255,0.15);
+  position: absolute;
+  top: 1.5rem; right: 1.5rem;
+  line-height: 1;
+}
+.course-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 4px 12px;
+  border-radius: 12px;
+  margin-bottom: 0.7rem;
+  display: inline-block;
+  width: fit-content;
+}
+.course-5  .course-label { background: rgba(76,175,80,0.3);  color: #A5D6A7; }
+.course-10 .course-label { background: rgba(25,118,210,0.3); color: #90CAF9; }
+.course-20 .course-label { background: rgba(244,81,30,0.3);  color: #FFAB91; }
+.course-name {
+  font-family: 'Noto Serif KR', serif;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--white);
+  margin-bottom: 0.5rem;
+}
+.course-info { font-size: 0.85rem; color: rgba(255,255,255,0.7); line-height: 1.6; }
+.course-info li { list-style: none; padding-left: 0; margin-bottom: 3px; display: flex; align-items: flex-start; gap: 6px; }
+.course-info li::before { content: '›'; color: var(--yellow); font-weight: 700; }
+
+/* ═══════════════════════════════════
+   BUDGET CHART
+═══════════════════════════════════ */
+#budget { padding: 100px 0; background: var(--light); }
+
+.budget-chart-wrap {
+  background: var(--white);
+  border-radius: 16px;
+  padding: 2.5rem;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+}
+.chart-container { position: relative; height: 340px; }
+.budget-legend { margin-top: 2rem; }
+.legend-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid #f0f0f0;
+  font-size: 0.88rem;
+}
+.legend-row:last-child { border-bottom: none; }
+.legend-dot {
+  width: 12px; height: 12px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+.legend-name { flex: 1; color: var(--mid); }
+.legend-amt  { font-weight: 700; color: var(--dark); font-size: 0.9rem; }
+.legend-pct  { color: #aaa; font-size: 0.8rem; width: 40px; text-align: right; }
+
+/* ═══════════════════════════════════
+   MAP SECTION
+═══════════════════════════════════ */
+#location { padding: 100px 0; background: var(--white); }
+
+#map {
+  height: 450px;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+}
+.location-info {
+  background: var(--dark);
+  border-radius: 16px;
+  padding: 2rem;
+  height: 100%;
+  color: var(--white);
+}
+.location-info h4 {
+  font-family: 'Noto Serif KR', serif;
+  font-size: 1.2rem;
+  color: var(--yellow);
+  margin-bottom: 1.5rem;
+}
+.loc-item {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 1.2rem;
+  padding-bottom: 1.2rem;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.loc-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+.loc-icon {
+  width: 40px; height: 40px;
+  background: rgba(245,200,0,0.1);
+  border: 1px solid rgba(245,200,0,0.2);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 1.1rem;
+}
+.loc-text strong {
+  display: block;
+  color: var(--yellow);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  margin-bottom: 3px;
+}
+.loc-text span {
+  font-size: 0.88rem;
+  color: rgba(255,255,255,0.7);
+  line-height: 1.5;
+}
+
+/* ═══════════════════════════════════
+   REGISTRATION
+═══════════════════════════════════ */
+#register {
+  padding: 100px 0;
+  background: linear-gradient(135deg, #0D1B0E 0%, #1A3A1E 50%, #0A2040 100%);
+  position: relative;
+  overflow: hidden;
+}
+#register::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 70% 50%, rgba(245,200,0,0.08), transparent 60%);
+}
+#register .section-tag { background: rgba(245,200,0,0.15); color: var(--yellow); }
+#register .section-title { color: var(--white); }
+#register .section-desc { color: rgba(255,255,255,0.6); }
+
+.reg-form {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  backdrop-filter: blur(12px);
+  border-radius: 20px;
+  padding: 2.5rem;
+  position: relative;
+  z-index: 1;
+}
+.form-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: rgba(255,255,255,0.7);
+  letter-spacing: 0.04em;
+  margin-bottom: 6px;
+}
+.form-control, .form-select {
+  background: rgba(255,255,255,0.08) !important;
+  border: 1px solid rgba(255,255,255,0.15) !important;
+  color: var(--white) !important;
+  border-radius: 8px !important;
+  padding: 12px 16px !important;
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 0.92rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.form-control::placeholder { color: rgba(255,255,255,0.3) !important; }
+.form-control:focus, .form-select:focus {
+  border-color: rgba(245,200,0,0.5) !important;
+  box-shadow: 0 0 0 3px rgba(245,200,0,0.1) !important;
+  outline: none;
+}
+.form-select option { background: var(--dark); color: var(--white); }
+.btn-register {
+  width: 100%;
+  background: var(--yellow);
+  color: var(--dark);
+  border: none;
+  padding: 16px;
+  font-family: 'Noto Serif KR', serif;
+  font-weight: 700;
+  font-size: 1.1rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  margin-top: 1rem;
+  letter-spacing: -0.01em;
+}
+.btn-register:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(245,200,0,0.4);
+}
+.reg-note {
+  text-align: center;
+  font-size: 0.78rem;
+  color: rgba(255,255,255,0.35);
+  margin-top: 1rem;
+  line-height: 1.6;
+}
+
+/* ═══════════════════════════════════
+   FOOTER
+═══════════════════════════════════ */
+footer {
+  background: #0A0A14;
+  padding: 60px 0 30px;
+  color: rgba(255,255,255,0.6);
+}
+.footer-logo {
+  font-family: 'Noto Serif KR', serif;
+  font-weight: 700;
+  font-size: 1.2rem;
+  color: var(--yellow);
+  margin-bottom: 1rem;
+}
+.footer-desc { font-size: 0.85rem; line-height: 1.7; max-width: 280px; }
+.footer-heading {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--white);
+  margin-bottom: 1rem;
+}
+.footer-link {
+  display: block;
+  color: rgba(255,255,255,0.5);
+  font-size: 0.85rem;
+  text-decoration: none;
+  margin-bottom: 0.5rem;
+  transition: color 0.2s;
+}
+.footer-link:hover { color: var(--yellow); }
+.footer-divider {
+  border-color: rgba(255,255,255,0.08);
+  margin: 2.5rem 0 1.5rem;
+}
+.footer-copy {
+  font-size: 0.8rem;
+  color: rgba(255,255,255,0.25);
+}
+
+/* ═══════════════════════════════════
+   ANIMATIONS (initial state)
+═══════════════════════════════════ */
+.fade-up    { opacity: 0; transform: translateY(40px); }
+.fade-left  { opacity: 0; transform: translateX(-30px); }
+.fade-right { opacity: 0; transform: translateX(30px); }
+.fade-in    { opacity: 0; }
+
+/* ═══════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════ */
+@media (max-width: 768px) {
+  .hero-stats { gap: 0.7rem; }
+  .hero-stat  { padding: 0.7rem 1rem; }
+  .day-tabs   { flex-direction: column; }
+  .course-card { height: 340px; }
+  #map { height: 300px; }
+  .location-info { margin-top: 1.5rem; height: auto; }
+  .reg-form { padding: 1.5rem; }
+}
+
+/* Leaflet custom marker */
+.custom-marker {
+  background: var(--yellow);
+  border: 3px solid var(--dark);
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  width: 24px; height: 24px;
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════
+     NAVBAR
+══════════════════════════════════ -->
+<nav class="navbar navbar-expand-lg fixed-top" id="mainNav">
+  <div class="container">
+    <a class="navbar-brand" href="#">
+      <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="16" cy="12" r="4" fill="#F5C800"/>
+        <ellipse cx="16" cy="6" rx="3" ry="5" fill="#F5C800" opacity="0.8"/>
+        <ellipse cx="22" cy="9" rx="3" ry="5" fill="#F5C800" opacity="0.8" transform="rotate(60 22 9)"/>
+        <ellipse cx="22" cy="15" rx="3" ry="5" fill="#F5C800" opacity="0.8" transform="rotate(120 22 15)"/>
+        <ellipse cx="16" cy="18" rx="3" ry="5" fill="#F5C800" opacity="0.8" transform="rotate(180 16 18)"/>
+        <ellipse cx="10" cy="15" rx="3" ry="5" fill="#F5C800" opacity="0.8" transform="rotate(240 10 15)"/>
+        <ellipse cx="10" cy="9" rx="3" ry="5" fill="#F5C800" opacity="0.8" transform="rotate(300 10 9)"/>
+        <rect x="14.5" y="16" width="3" height="14" rx="1.5" fill="#2E7D32"/>
+      </svg>
+      서귀포 유채꽃 국제 걷기 대회
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav ms-auto align-items-lg-center gap-1">
+        <li class="nav-item"><a class="nav-link" href="#about">행사소개</a></li>
+        <li class="nav-item"><a class="nav-link" href="#program">프로그램</a></li>
+        <li class="nav-item"><a class="nav-link" href="#courses">참가코스</a></li>
+        <li class="nav-item"><a class="nav-link" href="#location">찾아오기</a></li>
+        <li class="nav-item"><a class="nav-link nav-apply" href="#register">참가신청</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════
+     HERO
+══════════════════════════════════ -->
+<section id="hero">
+
+  <!-- BG scattered flowers -->
+  <div class="hero-bg-flowers">
+    <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <g id="fl">
+          <circle cx="0" cy="-10" r="5" fill="#F5C800"/>
+          <circle cx="9.5" cy="-3" r="5" fill="#F5C800"/>
+          <circle cx="5.9" cy="8" r="5" fill="#F5C800"/>
+          <circle cx="-5.9" cy="8" r="5" fill="#F5C800"/>
+          <circle cx="-9.5" cy="-3" r="5" fill="#F5C800"/>
+          <circle cx="0" cy="0" r="4" fill="#FFE082"/>
+        </g>
+      </defs>
+      <use href="#fl" x="8%"  y="15%" transform="scale(1.2)"/>
+      <use href="#fl" x="20%" y="70%" transform="scale(0.8)"/>
+      <use href="#fl" x="35%" y="25%" transform="scale(1.0)"/>
+      <use href="#fl" x="50%" y="80%" transform="scale(1.4)"/>
+      <use href="#fl" x="65%" y="15%" transform="scale(0.9)"/>
+      <use href="#fl" x="78%" y="55%" transform="scale(1.1)"/>
+      <use href="#fl" x="90%" y="30%" transform="scale(1.3)"/>
+      <use href="#fl" x="12%" y="45%" transform="scale(0.7)"/>
+      <use href="#fl" x="42%" y="55%" transform="scale(0.85)"/>
+      <use href="#fl" x="72%" y="80%" transform="scale(1.0)"/>
+    </svg>
+  </div>
+
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-lg-6 hero-content">
+        <div class="hero-badge">🌼 SEOGWIPO · JEJU ISLAND · 2026</div>
+        <h1 class="hero-title">
+          서귀포<br>
+          <span>유채꽃</span><br>
+          국제 걷기 대회
+        </h1>
+        <p class="hero-slogan">
+          <strong>"유채꽃 향기 따라 걷는 세계인"</strong>
+        </p>
+        <div class="hero-meta">
+          <div class="hero-meta-item">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3h-1V1h-2v2H8V1H6v2H5C3.9 3 3 3.9 3 5v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zm0-13H5V5h14v1z"/></svg>
+            2026년 3월 20일 – 22일
+          </div>
+          <div class="hero-meta-item">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+            제주월드컵경기장
+          </div>
+          <div class="hero-meta-item">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+            예상 참가 3,000명
+          </div>
+        </div>
+        <div class="hero-cta">
+          <a href="#register" class="btn-primary-custom">지금 신청하기 →</a>
+          <a href="#about"    class="btn-outline-custom">행사 알아보기</a>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <span class="hero-stat-num">3</span>
+            <span class="hero-stat-label">개 참가 코스</span>
+          </div>
+          <div class="hero-stat">
+            <span class="hero-stat-num">3</span>
+            <span class="hero-stat-label">박 일정</span>
+          </div>
+          <div class="hero-stat">
+            <span class="hero-stat-num">3,000</span>
+            <span class="hero-stat-label">명 목표 참가</span>
+          </div>
+          <div class="hero-stat">
+            <span class="hero-stat-num">1억</span>
+            <span class="hero-stat-label">원 총 예산</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hero SVG Rapeseed Flower Illustration -->
+      <div class="col-lg-6 d-none d-lg-flex justify-content-center align-items-center hero-flower-svg">
+        <svg viewBox="0 0 480 520" width="420" height="460" xmlns="http://www.w3.org/2000/svg">
+          <!-- Ground / meadow -->
+          <ellipse cx="240" cy="480" rx="200" ry="30" fill="rgba(46,125,50,0.25)"/>
+
+          <!-- Stem group 1 - main -->
+          <line x1="240" y1="420" x2="240" y2="200" stroke="#2E7D32" stroke-width="7" stroke-linecap="round"/>
+          <line x1="240" y1="320" x2="190" y2="280" stroke="#2E7D32" stroke-width="4" stroke-linecap="round"/>
+          <line x1="240" y1="290" x2="295" y2="250" stroke="#2E7D32" stroke-width="4" stroke-linecap="round"/>
+          <!-- Leaves on stem 1 -->
+          <ellipse cx="175" cy="272" rx="28" ry="12" fill="#388E3C" transform="rotate(-30 175 272)"/>
+          <ellipse cx="308" cy="243" rx="28" ry="12" fill="#388E3C" transform="rotate(25 308 243)"/>
+
+          <!-- Stem group 2 - left -->
+          <line x1="140" y1="440" x2="140" y2="240" stroke="#2E7D32" stroke-width="5" stroke-linecap="round"/>
+          <ellipse cx="108" cy="310" rx="22" ry="10" fill="#388E3C" transform="rotate(-25 108 310)"/>
+
+          <!-- Stem group 3 - right -->
+          <line x1="340" y1="440" x2="345" y2="250" stroke="#2E7D32" stroke-width="5" stroke-linecap="round"/>
+          <ellipse cx="370" cy="320" rx="22" ry="10" fill="#388E3C" transform="rotate(20 370 320)"/>
+
+          <!-- FLOWER 1 - main large -->
+          <g class="petal-anim" style="transform-origin:240px 210px">
+            <!-- Petals -->
+            <ellipse cx="240" cy="175" rx="16" ry="30" fill="#F5C800" opacity="0.95"/>
+            <ellipse cx="240" cy="245" rx="16" ry="30" fill="#F5C800" opacity="0.95"/>
+            <ellipse cx="205" cy="193" rx="16" ry="30" fill="#FFD600" opacity="0.95" transform="rotate(-60 205 193)"/>
+            <ellipse cx="275" cy="193" rx="16" ry="30" fill="#FFD600" opacity="0.95" transform="rotate(60 275 193)"/>
+            <ellipse cx="205" cy="228" rx="16" ry="30" fill="#FFE600" opacity="0.95" transform="rotate(60 205 228)"/>
+            <ellipse cx="275" cy="228" rx="16" ry="30" fill="#FFE600" opacity="0.95" transform="rotate(-60 275 228)"/>
+            <!-- Center -->
+            <circle cx="240" cy="210" r="20" fill="#FFF176"/>
+            <circle cx="240" cy="210" r="12" fill="#FFD54F"/>
+            <circle cx="240" cy="210" r="6"  fill="#F9A825"/>
+            <!-- Pollen dots -->
+            <circle cx="233" cy="204" r="2" fill="#E65100" opacity="0.7"/>
+            <circle cx="247" cy="204" r="2" fill="#E65100" opacity="0.7"/>
+            <circle cx="240" cy="217" r="2" fill="#E65100" opacity="0.7"/>
+            <circle cx="233" cy="216" r="1.5" fill="#E65100" opacity="0.5"/>
+            <circle cx="247" cy="216" r="1.5" fill="#E65100" opacity="0.5"/>
+          </g>
+
+          <!-- FLOWER 2 - left medium -->
+          <g class="petal-anim" style="transform-origin:140px 248px">
+            <ellipse cx="140" cy="222" rx="12" ry="22" fill="#F5C800" opacity="0.9"/>
+            <ellipse cx="140" cy="274" rx="12" ry="22" fill="#F5C800" opacity="0.9"/>
+            <ellipse cx="114" cy="235" rx="12" ry="22" fill="#FFD600" opacity="0.9" transform="rotate(-60 114 235)"/>
+            <ellipse cx="166" cy="235" rx="12" ry="22" fill="#FFD600" opacity="0.9" transform="rotate(60 166 235)"/>
+            <ellipse cx="114" cy="261" rx="12" ry="22" fill="#FFE600" opacity="0.9" transform="rotate(60 114 261)"/>
+            <ellipse cx="166" cy="261" rx="12" ry="22" fill="#FFE600" opacity="0.9" transform="rotate(-60 166 261)"/>
+            <circle cx="140" cy="248" r="15" fill="#FFF176"/>
+            <circle cx="140" cy="248" r="9"  fill="#FFD54F"/>
+            <circle cx="140" cy="248" r="4"  fill="#F9A825"/>
+          </g>
+
+          <!-- FLOWER 3 - right medium -->
+          <g class="petal-anim" style="transform-origin:345px 260px">
+            <ellipse cx="345" cy="235" rx="12" ry="22" fill="#F5C800" opacity="0.9"/>
+            <ellipse cx="345" cy="285" rx="12" ry="22" fill="#F5C800" opacity="0.9"/>
+            <ellipse cx="319" cy="248" rx="12" ry="22" fill="#FFD600" opacity="0.9" transform="rotate(-60 319 248)"/>
+            <ellipse cx="371" cy="248" rx="12" ry="22" fill="#FFD600" opacity="0.9" transform="rotate(60 371 248)"/>
+            <ellipse cx="319" cy="273" rx="12" ry="22" fill="#FFE600" opacity="0.9" transform="rotate(60 319 273)"/>
+            <ellipse cx="371" cy="273" rx="12" ry="22" fill="#FFE600" opacity="0.9" transform="rotate(-60 371 273)"/>
+            <circle cx="345" cy="260" r="15" fill="#FFF176"/>
+            <circle cx="345" cy="260" r="9"  fill="#FFD54F"/>
+            <circle cx="345" cy="260" r="4"  fill="#F9A825"/>
+          </g>
+
+          <!-- Small flowers bud top left -->
+          <g class="petal-anim">
+            <circle cx="80" cy="200" r="6" fill="#F5C800" opacity="0.7"/>
+            <circle cx="70" cy="195" r="5" fill="#F5C800" opacity="0.6"/>
+            <circle cx="90" cy="192" r="5" fill="#F5C800" opacity="0.6"/>
+          </g>
+          <!-- Small flowers top right -->
+          <g class="petal-anim">
+            <circle cx="400" cy="180" r="7" fill="#F5C800" opacity="0.7"/>
+            <circle cx="390" cy="172" r="5" fill="#F5C800" opacity="0.6"/>
+            <circle cx="412" cy="175" r="5" fill="#F5C800" opacity="0.6"/>
+          </g>
+
+          <!-- Ground grass strokes -->
+          <line x1="50"  y1="480" x2="60"  y2="455" stroke="#4CAF50" stroke-width="2.5" stroke-linecap="round" opacity="0.5"/>
+          <line x1="430" y1="480" x2="420" y2="452" stroke="#4CAF50" stroke-width="2.5" stroke-linecap="round" opacity="0.5"/>
+          <line x1="160" y1="480" x2="155" y2="460" stroke="#4CAF50" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
+          <line x1="320" y1="480" x2="328" y2="458" stroke="#4CAF50" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
+
+          <!-- Butterfly -->
+          <g transform="translate(310,150) rotate(-10)">
+            <ellipse cx="-12" cy="-6" rx="14" ry="8" fill="#FFB74D" opacity="0.7" transform="rotate(-20 -12 -6)"/>
+            <ellipse cx="12"  cy="-6" rx="14" ry="8" fill="#FFB74D" opacity="0.7" transform="rotate(20 12 -6)"/>
+            <ellipse cx="-8"  cy="8"  rx="9"  ry="6" fill="#FF8A65" opacity="0.6" transform="rotate(15 -8 8)"/>
+            <ellipse cx="8"   cy="8"  rx="9"  ry="6" fill="#FF8A65" opacity="0.6" transform="rotate(-15 8 8)"/>
+            <line x1="0" y1="-10" x2="-6" y2="-18" stroke="#5D4037" stroke-width="1.2" stroke-linecap="round"/>
+            <line x1="0" y1="-10" x2="6"  y2="-18" stroke="#5D4037" stroke-width="1.2" stroke-linecap="round"/>
+            <ellipse cx="0" cy="-2" rx="2" ry="9" fill="#4E342E"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     INTRO STRIP
+══════════════════════════════════ -->
+<div class="intro-strip">
+  <div class="intro-strip-inner" id="strip">
+    <span class="intro-strip-item">🌿 웰니스 관광</span>
+    <span class="intro-strip-item">♻️ 지속가능 관광</span>
+    <span class="intro-strip-item">🤝 지역상생</span>
+    <span class="intro-strip-item">🌼 유채꽃의 섬 제주</span>
+    <span class="intro-strip-item">🏃 함께 걷는 세계인</span>
+    <span class="intro-strip-item">📅 2026.03.20 – 03.22</span>
+    <span class="intro-strip-item">📍 제주월드컵경기장</span>
+    <span class="intro-strip-item">🌿 웰니스 관광</span>
+    <span class="intro-strip-item">♻️ 지속가능 관광</span>
+    <span class="intro-strip-item">🤝 지역상생</span>
+    <span class="intro-strip-item">🌼 유채꽃의 섬 제주</span>
+    <span class="intro-strip-item">🏃 함께 걷는 세계인</span>
+    <span class="intro-strip-item">📅 2026.03.20 – 03.22</span>
+    <span class="intro-strip-item">📍 제주월드컵경기장</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     ABOUT
+══════════════════════════════════ -->
+<section id="about">
+  <div class="container">
+    <div class="row mb-5">
+      <div class="col-lg-6 fade-left">
+        <span class="section-tag">행사소개</span>
+        <h2 class="section-title">봄날의 제주, <br><span>세계인</span>과 함께</h2>
+        <p class="section-desc">
+          서귀포 유채꽃 국제 걷기 대회는 제주의 아름다운 봄 자연환경 속에서
+          국내외 참가자들이 유채꽃 향기를 맡으며 건강과 힐링을 체험하는
+          국제적 워킹 이벤트입니다. <strong>웰니스 관광</strong>과 <strong>지속가능 관광</strong>의
+          가치를 담아 지역 사회와 함께 성장하는 축제를 지향합니다.
+        </p>
+        <div class="keyword-chips">
+          <span class="keyword-chip">🌿 웰니스 관광</span>
+          <span class="keyword-chip">♻️ 지속가능 관광</span>
+          <span class="keyword-chip">🤝 지역상생</span>
+          <span class="keyword-chip">🌼 생태 친화</span>
+          <span class="keyword-chip">🌏 국제 교류</span>
+        </div>
+      </div>
+      <div class="col-lg-6 fade-right">
+        <div class="overview-table">
+          <table>
+            <tr><td>행사명</td><td>서귀포 유채꽃 국제 걷기 대회</td></tr>
+            <tr><td>기간</td><td>2026년 3월 20일 (금) ~ 22일 (일) · 2박 3일</td></tr>
+            <tr><td>장소</td><td>제주월드컵경기장 및 인근 유채꽃 코스</td></tr>
+            <tr><td>주최</td><td>서귀포시</td></tr>
+            <tr><td>참가인원</td><td>약 3,000명 (국내외)</td></tr>
+            <tr><td>총예산</td><td>100,000,000원 (1억원)</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-4 fade-up" data-delay="0">
+        <div class="about-card">
+          <div class="about-card-icon">🎯</div>
+          <h4>행사 목적</h4>
+          <p>제주 봄 자연경관을 활용한 국제 워킹 문화 확산, 지역 관광 활성화 및 서귀포시의 글로벌 도시 브랜드 제고를 목표로 합니다.</p>
+        </div>
+      </div>
+      <div class="col-md-4 fade-up" data-delay="150">
+        <div class="about-card">
+          <div class="about-card-icon">✨</div>
+          <h4>기대효과</h4>
+          <p>3,000명 참가 규모로 지역 숙박·외식·쇼핑 분야 경제 파급효과 창출, 국제 미디어 노출을 통한 제주 관광 브랜드 강화를 기대합니다.</p>
+        </div>
+      </div>
+      <div class="col-md-4 fade-up" data-delay="300">
+        <div class="about-card">
+          <div class="about-card-icon">🌱</div>
+          <h4>지역상생</h4>
+          <p>지역 농산물 활용 먹거리 체험, 지역 업체 우선 계약, 자원봉사 참여 기회 제공 등으로 <strong>지역사회와 함께 성장</strong>하는 지속가능한 행사를 만들어 갑니다.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     PROGRAM
+══════════════════════════════════ -->
+<section id="program">
+  <div class="container">
+    <div class="text-center mb-5 fade-up">
+      <span class="section-tag">프로그램</span>
+      <h2 class="section-title">3일간의 <span>특별한 여정</span></h2>
+      <p class="section-desc mx-auto">유채꽃과 함께하는 걷기, 문화 공연, 지역 체험까지 알찬 일정을 확인하세요.</p>
+    </div>
+
+    <div class="day-tabs fade-up">
+      <button class="day-tab active" onclick="showDay(1, this)">
+        <span class="day-num">DAY 1</span>
+        <span class="day-date">3월 20일 (금)</span>
+      </button>
+      <button class="day-tab" onclick="showDay(2, this)">
+        <span class="day-num">DAY 2</span>
+        <span class="day-date">3월 21일 (토)</span>
+      </button>
+      <button class="day-tab" onclick="showDay(3, this)">
+        <span class="day-num">DAY 3</span>
+        <span class="day-date">3월 22일 (일)</span>
+      </button>
+    </div>
+
+    <!-- Day 1 -->
+    <div class="day-panel active" id="day1">
+      <div class="row">
+        <div class="col-lg-6">
+          <div class="timeline">
+            <div class="tl-item">
+              <div class="tl-dot"></div>
+              <div class="tl-time">10:00 – 12:00</div>
+              <div class="tl-title">참가자 등록 및 접수 <span class="tl-badge main">필수</span></div>
+              <div class="tl-desc">제주월드컵경기장 메인 게이트 / 참가 키트 배부, 코스 안내</div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot"></div>
+              <div class="tl-time">14:00 – 15:30</div>
+              <div class="tl-title">개막식 및 환영 행사 <span class="tl-badge main">메인</span></div>
+              <div class="tl-desc">시장 환영사, 해외 참가자 환영 세레모니, 개막 퍼레이드</div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot"></div>
+              <div class="tl-time">16:00 – 18:00</div>
+              <div class="tl-title">유채꽃 포토존 투어 <span class="tl-badge free">자유참가</span></div>
+              <div class="tl-desc">경기장 주변 유채꽃 군락지 / SNS 이벤트 진행</div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot"></div>
+              <div class="tl-time">19:00 – 21:00</div>
+              <div class="tl-title">개막 공연 & 환영 만찬 <span class="tl-badge event">이벤트</span></div>
+              <div class="tl-desc">전통 공연·밴드 공연, 제주 향토 음식 만찬, VIP 리셉션</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="timeline">
+            <div class="tl-item">
+              <div class="tl-dot"></div>
+              <div class="tl-time">21:00 – 22:00</div>
+              <div class="tl-title">문화 체험 프로그램 <span class="tl-badge event">이벤트</span></div>
+              <div class="tl-desc">제주 전통 공예 체험, 감귤 따기 체험, 민속놀이 부스 운영</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Day 2 -->
+    <div class="day-panel" id="day2">
+      <div class="row">
+        <div class="col-lg-6">
+          <div class="timeline">
+            <div class="tl-item">
+              <div class="tl-dot"></div>
+              <div class="tl-time">06:30 – 07:30</div>
+              <div class="tl-title">워밍업 요가 & 스트레칭 <span class="tl-badge free">자유참가</span></div>
+              <div class="tl-desc">일출 뷰 포인트 / 건강 전문가 진행, 100여 명 참가 예정</div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot"></div>
+              <div class="tl-time">08:00 – 09:00</div>
+              <div class="tl-title">메인 워킹 대회 출발 <span class="tl-badge main">메인</span></div>
+              <div class="tl-desc">코스별 순차 출발 (5km → 10km → 20km) · 출발 세레모니</div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot"></div>
+              <div class="tl-time">08:00 – 14:00</div>
+              <div class="tl-title">유채꽃 코스 워킹 <span class="tl-badge main">핵심</span></div>
+              <div class="tl-desc">3개 코스 동시 진행, 구간별 급수대 및 의료 지원 팀 배치</div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot"></div>
+              <div class="tl-time">12:00 – 15:00</div>
+              <div class="tl-title">완주 인증 & 시상식 <span class="tl-badge main">메인</span></div>
+              <div class="tl-desc">완주 메달 수여, 코스별 우수 참가자 시상, 기념 촬영</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="timeline">
+            <div class="tl-item">
+              <div class="tl-dot"></div>
+              <div class="tl-time">15:00 – 17:00</div>
+              <div class="tl-title">지역 장터 & 먹거리 축제 <span class="tl-badge event">이벤트</span></div>
+              <div class="tl-desc">제주 지역 농수산물 판매, 향토 음식 체험, 수공예 전시·판매</div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot"></div>
+              <div class="tl-time">18:00 – 21:00</div>
+              <div class="tl-title">DJ 파티 & 야간 이벤트 <span class="tl-badge event">이벤트</span></div>
+              <div class="tl-desc">야외 DJ 공연, 야광 퍼레이드, 포토부스 운영</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Day 3 -->
+    <div class="day-panel" id="day3">
+      <div class="row">
+        <div class="col-lg-6">
+          <div class="timeline">
+            <div class="tl-item">
+              <div class="tl-dot"></div>
+              <div class="tl-time">09:00 – 11:00</div>
+              <div class="tl-title">자유 투어 & 관광 <span class="tl-badge free">자유참가</span></div>
+              <div class="tl-desc">정방폭포, 천지연폭포, 서귀포 올레길 자유 탐방</div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot"></div>
+              <div class="tl-time">11:00 – 12:30</div>
+              <div class="tl-title">환경 보전 캠페인 <span class="tl-badge event">이벤트</span></div>
+              <div class="tl-desc">제주 생태 보전 플로깅(걸으며 쓰레기 줍기), 환경 서약 행사</div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot"></div>
+              <div class="tl-time">14:00 – 15:30</div>
+              <div class="tl-title">폐막식 & 총 시상 <span class="tl-badge main">메인</span></div>
+              <div class="tl-desc">전 코스 통합 시상, 특별상 수여, 기념 공연, 감사패 전달</div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot"></div>
+              <div class="tl-time">15:30 – 16:30</div>
+              <div class="tl-title">폐막 공연 & 작별 인사 <span class="tl-badge event">이벤트</span></div>
+              <div class="tl-desc">피날레 공연, 내년 재회 약속, 기념 단체 사진 촬영</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="timeline">
+            <div class="tl-item">
+              <div class="tl-dot"></div>
+              <div class="tl-time">16:30 –</div>
+              <div class="tl-title">귀가 및 셔틀 운행</div>
+              <div class="tl-desc">공항·숙소 방향 셔틀버스 운행, 대회 종료</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     COURSES
+══════════════════════════════════ -->
+<section id="courses">
+  <div class="container">
+    <div class="text-center mb-5 fade-up">
+      <span class="section-tag">참가코스</span>
+      <h2 class="section-title" style="color:white">나에게 맞는 <span>코스</span>를 선택하세요</h2>
+      <p class="section-desc mx-auto" style="color:rgba(255,255,255,0.6)">가족부터 마라톤 마니아까지, 모두를 위한 세 가지 코스를 준비했습니다.</p>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4 fade-up" data-delay="0">
+        <div class="course-card course-5">
+          <div class="course-card-bg"></div>
+          <div class="course-card-content">
+            <div class="course-distance">5</div>
+            <span class="course-label">Family Course</span>
+            <div class="course-name">5km 가족코스</div>
+            <ul class="course-info">
+              <li>경사 없는 평지 위주 코스</li>
+              <li>유채꽃 군락지 통과 구간</li>
+              <li>어린이·시니어 참가 가능</li>
+              <li>완주 메달 & 가족 기념 사진</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4 fade-up" data-delay="150">
+        <div class="course-card course-10">
+          <div class="course-card-bg"></div>
+          <div class="course-card-content">
+            <div class="course-distance">10</div>
+            <span class="course-label">General Course</span>
+            <div class="course-name">10km 일반코스</div>
+            <ul class="course-info">
+              <li>완만한 구릉지대 코스</li>
+              <li>해안 전망 구간 포함</li>
+              <li>중학생 이상 참가 가능</li>
+              <li>완주 메달 & 완주 인증서</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4 fade-up" data-delay="300">
+        <div class="course-card course-20">
+          <div class="course-card-bg"></div>
+          <div class="course-card-content">
+            <div class="course-distance">20</div>
+            <span class="course-label">Challenge Course</span>
+            <div class="course-name">20km 챌린지코스</div>
+            <ul class="course-info">
+              <li>오름 등반 구간 포함</li>
+              <li>제주 전망대 경유</li>
+              <li>성인 (18세 이상) 참가</li>
+              <li>완주 트로피 & 시상품</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     BUDGET
+══════════════════════════════════ -->
+<section id="budget">
+  <div class="container">
+    <div class="row align-items-center mb-5">
+      <div class="col-lg-6 fade-left">
+        <span class="section-tag">예산현황</span>
+        <h2 class="section-title">투명한 <span>예산</span> 운용</h2>
+        <p class="section-desc">총 1억원의 행사 예산을 9개 항목으로 체계적으로 배분하여 최고의 행사 품질을 실현합니다.</p>
+        <div class="mt-4">
+          <div style="font-size:2.2rem;font-family:'Playfair Display',serif;font-weight:700;color:var(--dark);">100,000,000<span style="font-size:1.2rem;color:#888;margin-left:4px;">원</span></div>
+          <div style="font-size:0.9rem;color:#888;margin-top:4px;">총 예산</div>
+        </div>
+      </div>
+      <div class="col-lg-6 fade-right">
+        <div class="budget-chart-wrap">
+          <div class="chart-container">
+            <canvas id="budgetChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="row fade-up">
+      <div class="col-12">
+        <div class="budget-chart-wrap">
+          <div class="budget-legend" id="budgetLegend"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     LOCATION / MAP
+══════════════════════════════════ -->
+<section id="location">
+  <div class="container">
+    <div class="text-center mb-5 fade-up">
+      <span class="section-tag">찾아오기</span>
+      <h2 class="section-title">제주월드컵경기장으로 <span>오시는 길</span></h2>
+    </div>
+    <div class="row g-4 align-items-stretch">
+      <div class="col-lg-8 fade-left">
+        <div id="map"></div>
+      </div>
+      <div class="col-lg-4 fade-right">
+        <div class="location-info">
+          <h4>📍 행사장 안내</h4>
+          <div class="loc-item">
+            <div class="loc-icon">🏟️</div>
+            <div class="loc-text">
+              <strong>행사장</strong>
+              <span>제주특별자치도 서귀포시 월드컵로 33 (강정동)</span>
+            </div>
+          </div>
+          <div class="loc-item">
+            <div class="loc-icon">🚌</div>
+            <div class="loc-text">
+              <strong>대중교통</strong>
+              <span>서귀포 시내버스 이용 / 서귀포시외버스터미널에서 택시 약 10분</span>
+            </div>
+          </div>
+          <div class="loc-item">
+            <div class="loc-icon">🚗</div>
+            <div class="loc-text">
+              <strong>자가용</strong>
+              <span>제주국제공항에서 자동차 약 40분 (대중교통 약 1시간)</span>
+            </div>
+          </div>
+          <div class="loc-item">
+            <div class="loc-icon">🅿️</div>
+            <div class="loc-text">
+              <strong>주차 안내</strong>
+              <span>경기장 내 주차장 약 1,200면 운영<br>행사 기간 중 무료 주차<br>셔틀버스 운행 (공항 ↔ 경기장)</span>
+            </div>
+          </div>
+          <div class="loc-item">
+            <div class="loc-icon">✈️</div>
+            <div class="loc-text">
+              <strong>셔틀 운행</strong>
+              <span>3월 20일~22일 매일 오전 7시~오후 8시 / 1시간 간격 운행</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     REGISTER
+══════════════════════════════════ -->
+<section id="register">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="text-center mb-5 fade-up">
+          <span class="section-tag">참가신청</span>
+          <h2 class="section-title">지금 바로 <span>참가 신청</span>하세요</h2>
+          <p class="section-desc mx-auto">2026년 3월 20일, 유채꽃 향기 따라 걷는 특별한 여정에 함께하세요.</p>
+        </div>
+        <div class="reg-form fade-up">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">이름 *</label>
+              <input type="text" class="form-control" placeholder="홍길동">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">연락처 *</label>
+              <input type="tel" class="form-control" placeholder="010-0000-0000">
+            </div>
+            <div class="col-12">
+              <label class="form-label">이메일 *</label>
+              <input type="email" class="form-control" placeholder="example@email.com">
+            </div>
+            <div class="col-12">
+              <label class="form-label">참가 코스 선택 *</label>
+              <select class="form-select">
+                <option value="" disabled selected>코스를 선택해 주세요</option>
+                <option value="5km">5km — 가족코스 (어린이·시니어 참가 가능)</option>
+                <option value="10km">10km — 일반코스 (중학생 이상)</option>
+                <option value="20km">20km — 챌린지코스 (성인 18세 이상)</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <button class="btn-register" onclick="handleRegister(event)">🌼 참가 신청하기</button>
+            </div>
+          </div>
+          <p class="reg-note">
+            * 참가 신청 후 이메일로 확인서가 발송됩니다.<br>
+            * 참가비 및 상세 안내는 확인 이메일을 통해 안내드립니다.<br>
+            * 문의: 서귀포시청 관광진흥과 064-760-2000
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     FOOTER
+══════════════════════════════════ -->
+<footer>
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="footer-logo">🌼 서귀포 유채꽃 국제 걷기 대회</div>
+        <p class="footer-desc">
+          유채꽃 향기 따라 걷는 세계인의 축제.<br>
+          웰니스 관광, 지속가능 관광, 지역상생의 가치를 담은 국제 워킹 이벤트입니다.
+        </p>
+      </div>
+      <div class="col-lg-2 col-md-4 col-6">
+        <div class="footer-heading">메뉴</div>
+        <a href="#about"    class="footer-link">행사소개</a>
+        <a href="#program"  class="footer-link">프로그램</a>
+        <a href="#courses"  class="footer-link">참가코스</a>
+        <a href="#location" class="footer-link">찾아오기</a>
+        <a href="#register" class="footer-link">참가신청</a>
+      </div>
+      <div class="col-lg-3 col-md-4 col-6">
+        <div class="footer-heading">행사 정보</div>
+        <a href="#" class="footer-link">📅 2026. 3. 20 – 22</a>
+        <a href="#" class="footer-link">📍 제주월드컵경기장</a>
+        <a href="#" class="footer-link">👥 3,000명 예상</a>
+        <a href="#" class="footer-link">🏃 3개 코스 운영</a>
+      </div>
+      <div class="col-lg-3 col-md-4">
+        <div class="footer-heading">주최 · 문의</div>
+        <a href="#" class="footer-link">🏛 주최/주관: 서귀포시/서귀포시관광협의회</a>
+        <a href="#" class="footer-link">📞 064-760-1004</a>
+        <a href="#" class="footer-link">📧 scarlett1939@korea.kr</a>
+        <a href="#" class="footer-link">🌐 www.seogwipo.go.kr</a>
+      </div>
+    </div>
+    <hr class="footer-divider">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <div class="footer-copy">© 2026 서귀포시청 관광진흥과. All rights reserved.</div>
+      <div class="footer-copy">🌿 웰니스 관광 | ♻️ 지속가능 관광 | 🤝 지역상생</div>
+    </div>
+  </div>
+</footer>
+
+<!-- Scripts -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+
+<script>
+/* ── NAVBAR SCROLL ── */
+window.addEventListener('scroll', () => {
+  document.getElementById('mainNav').classList.toggle('scrolled', window.scrollY > 60);
+});
+
+/* ── DAY TABS ── */
+function showDay(n, btn) {
+  document.querySelectorAll('.day-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.day-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('day'+n).classList.add('active');
+  btn.classList.add('active');
+}
+
+/* ── REGISTER HANDLER ── */
+function handleRegister(e) {
+  e.preventDefault();
+  const inputs = document.querySelectorAll('.reg-form input, .reg-form select');
+  let ok = true;
+  inputs.forEach(i => { if(!i.value.trim()) ok = false; });
+  if(!ok) { alert('모든 필수 항목을 입력해 주세요.'); return; }
+  alert('참가 신청이 완료되었습니다!\n입력하신 이메일로 확인서가 발송될 예정입니다.\n감사합니다! 🌼');
+}
+
+/* ── CHART.JS BUDGET DONUT ── */
+const budgetData = [
+  { name: '행사운영비',    amt: 30000000, color: '#1A3A6B' },
+  { name: '홍보비',        amt: 20000000, color: '#2C5FA8' },
+  { name: '무대설치비',    amt: 15000000, color: '#F5C800' },
+  { name: '안전관리비',    amt: 10000000, color: '#2E7D32' },
+  { name: '기념품비',      amt:  8000000, color: '#E65100' },
+  { name: '식음료비',      amt:  5000000, color: '#1565C0' },
+  { name: '통역지원비',    amt:  4000000, color: '#6A1B9A' },
+  { name: '보험료',        amt:  3000000, color: '#AD1457' },
+  { name: '예비비',        amt:  5000000, color: '#757575' },
+];
+const total = budgetData.reduce((s, d) => s + d.amt, 0);
+
+new Chart(document.getElementById('budgetChart'), {
+  type: 'doughnut',
+  data: {
+    labels: budgetData.map(d => d.name),
+    datasets: [{
+      data: budgetData.map(d => d.amt),
+      backgroundColor: budgetData.map(d => d.color),
+      borderWidth: 3,
+      borderColor: '#fff',
+      hoverOffset: 10,
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    cutout: '65%',
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: ctx => {
+            const v = ctx.parsed;
+            const pct = ((v / total) * 100).toFixed(1);
+            return ' ' + v.toLocaleString('ko-KR') + '원 (' + pct + '%)';
+          }
+        }
+      }
+    }
+  }
+});
+
+/* Legend */
+const lg = document.getElementById('budgetLegend');
+budgetData.forEach(d => {
+  const pct = ((d.amt / total) * 100).toFixed(1);
+  lg.innerHTML += `
+    <div class="legend-row">
+      <div class="legend-dot" style="background:${d.color}"></div>
+      <div class="legend-name">${d.name}</div>
+      <div class="legend-amt">${d.amt.toLocaleString('ko-KR')}원</div>
+      <div class="legend-pct">${pct}%</div>
+    </div>`;
+});
+
+/* ── LEAFLET MAP ── */
+const map = L.map('map', { zoomControl: true, scrollWheelZoom: false })
+             .setView([33.2465, 126.5090], 15);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '© OpenStreetMap contributors',
+  maxZoom: 19,
+}).addTo(map);
+
+/* Custom icon */
+const yellowIcon = L.divIcon({
+  html: `<div style="
+    width:36px;height:36px;
+    background:#F5C800;
+    border:3px solid #1A1A2E;
+    border-radius:50% 50% 50% 0;
+    transform:rotate(-45deg);
+    box-shadow:0 4px 12px rgba(0,0,0,0.3);
+  "></div>`,
+  iconSize: [36, 36],
+  iconAnchor: [18, 36],
+  popupAnchor: [0, -40],
+  className: ''
+});
+
+L.marker([33.2465, 126.5090], { icon: yellowIcon })
+ .addTo(map)
+ .bindPopup(`
+   <div style="font-family:'Noto Sans KR',sans-serif;font-size:13px;line-height:1.6;">
+     <strong style="font-size:14px;color:#1A1A2E;">🏟️ 제주월드컵경기장</strong><br>
+     <span style="color:#666;">서귀포시 월드컵로 33</span><br>
+     <span style="color:#2E7D32;font-weight:600;">🌼 서귀포 유채꽃 국제 걷기 대회</span>
+   </div>
+ `, { maxWidth: 220 })
+ .openPopup();
+
+/* Parking markers */
+const pIcon = L.divIcon({
+  html: `<div style="background:#1565C0;color:white;font-weight:700;font-size:14px;
+    width:28px;height:28px;border-radius:6px;display:flex;align-items:center;
+    justify-content:center;border:2px solid white;box-shadow:0 2px 8px rgba(0,0,0,0.3)">P</div>`,
+  iconSize: [28, 28],
+  iconAnchor: [14, 14],
+  className: ''
+});
+
+[[33.2475, 126.5075], [33.2455, 126.5108]].forEach((pos, i) => {
+  L.marker(pos, { icon: pIcon }).addTo(map)
+   .bindPopup(`<strong>주차장 ${i+1}</strong><br>무료 주차 운영 (행사 기간)`);
+});
+
+/* ── GSAP SCROLL ANIMATIONS ── */
+gsap.registerPlugin(ScrollTrigger);
+
+/* Fade up elements */
+gsap.utils.toArray('.fade-up').forEach(el => {
+  const delay = parseFloat(el.dataset.delay || 0) / 1000;
+  gsap.to(el, {
+    opacity: 1,
+    y: 0,
+    duration: 0.8,
+    delay,
+    ease: 'power2.out',
+    scrollTrigger: {
+      trigger: el,
+      start: 'top 85%',
+      toggleActions: 'play none none none',
+    }
+  });
+});
+
+/* Fade left / right */
+gsap.utils.toArray('.fade-left').forEach(el => {
+  gsap.to(el, {
+    opacity: 1, x: 0, duration: 0.9, ease: 'power2.out',
+    scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none none' }
+  });
+});
+gsap.utils.toArray('.fade-right').forEach(el => {
+  gsap.to(el, {
+    opacity: 1, x: 0, duration: 0.9, ease: 'power2.out',
+    scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none none' }
+  });
+});
+
+/* Hero entrance animation */
+gsap.timeline()
+  .from('.hero-badge',     { opacity: 0, y: 20, duration: 0.6, delay: 0.3 })
+  .from('.hero-title',     { opacity: 0, y: 30, duration: 0.8, ease: 'power2.out' }, '-=0.2')
+  .from('.hero-slogan',    { opacity: 0, y: 20, duration: 0.6 }, '-=0.4')
+  .from('.hero-meta',      { opacity: 0, y: 20, duration: 0.6 }, '-=0.3')
+  .from('.hero-cta',       { opacity: 0, y: 20, duration: 0.6 }, '-=0.3')
+  .from('.hero-stats',     { opacity: 0, y: 20, duration: 0.6 }, '-=0.2')
+  .from('.hero-flower-svg',{ opacity: 0, x: 40, duration: 1, ease: 'power2.out' }, '-=1.2');
+
+/* Card stagger on about section */
+gsap.utils.toArray('.about-card').forEach((card, i) => {
+  gsap.from(card, {
+    opacity: 0, y: 50, duration: 0.7,
+    delay: i * 0.15,
+    ease: 'power2.out',
+    scrollTrigger: { trigger: card, start: 'top 88%', toggleActions: 'play none none none' }
+  });
+});
+
+/* Course cards stagger */
+gsap.utils.toArray('.course-card').forEach((card, i) => {
+  gsap.from(card, {
+    opacity: 0, y: 60, duration: 0.8,
+    delay: i * 0.2,
+    ease: 'power3.out',
+    scrollTrigger: { trigger: card, start: 'top 88%', toggleActions: 'play none none none' }
+  });
+});
+
+/* Budget section */
+gsap.from('.budget-chart-wrap', {
+  opacity: 0, scale: 0.95, duration: 0.8,
+  ease: 'power2.out',
+  scrollTrigger: { trigger: '#budget', start: 'top 70%', toggleActions: 'play none none none' }
+});
+</script>
+</body>
+</html>
